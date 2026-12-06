@@ -5,23 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Списания">
+    <meta name="apple-mobile-web-app-title" content="Кофе Списания">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
     <title>Списания — Бариста Учет</title>
     <!-- Подключение Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* Системные настройки Apple Design Guidelines */
+        /* Системные переменные и настройки Apple Design Guidelines */
         :root {
             --bg-primary: #F5F5F7;
             --card-bg: #FFFFFF;
             --text-primary: #1D1D1F;
             --text-secondary: #86868B;
-            --accent-blue: #0071E3;
-            --accent-blue-hover: #0077ED;
             --accent-coffee: #8E5A36;
-            --accent-coffee-light: #F7F1EC;
+            --accent-blue: #0071E3;
+            --accent-red: #FF3B30;
             --border-subtle: #E5E5EA;
-            --danger-red: #FF3B30;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            overflow-x: clip;
+            max-width: 100%;
         }
 
         body {
@@ -32,6 +41,10 @@
             -moz-osx-font-smoothing: grayscale;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
+        }
+
+        button, [role="button"] {
+            touch-action: manipulation;
         }
 
         /* Табличные цифры, чтобы счетчики не "прыгали" при изменении */
@@ -72,10 +85,10 @@
         }
 
         .floating-badge {
-            position: absolute;
+            position: fixed;
             pointer-events: none;
             animation: floatUpFade 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            z-index: 30;
+            z-index: 60;
         }
 
         /* Плавное появление модального окна */
@@ -116,18 +129,46 @@
 
         /* Адаптация нижней панели и отступа контента для iPhone 13 и iPhone 17 Pro */
         .app-main {
-            padding-bottom: calc(136px + env(safe-area-inset-bottom, 20px));
+            padding-bottom: calc(144px + env(safe-area-inset-bottom, 20px));
         }
 
-        @media (min-width: 640px) {
+        @media (min-width: 768px) {
             .app-main {
                 padding-bottom: 3rem;
             }
         }
 
+        /* Ровные пропорции карточек и контейнеров на iPad (768px..1199px) */
+        @media (min-width: 768px) and (max-width: 1199px) {
+            .ipad-shell {
+                max-width: 920px;
+            }
+
+            .ipad-drinks-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .ipad-drink-card {
+                height: 100%;
+                min-height: 84px;
+            }
+
+            .ipad-cups-grid {
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .ipad-cup-card {
+                height: 100%;
+                justify-content: space-between;
+            }
+        }
+
         .bottom-action-bar {
             padding-top: 14px;
-            padding-bottom: calc(28px + env(safe-area-inset-bottom, 20px));
+            padding-bottom: calc(30px + env(safe-area-inset-bottom, 20px));
         }
     </style>
 </head>
@@ -135,11 +176,10 @@
 
     <!-- Верхняя панель навигации (Glassmorphism) -->
     <header class="sticky top-0 z-20 bg-[#F5F5F7]/85 backdrop-blur-md border-b border-[#E5E5EA]/80">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <!-- Иконка кофейной чашки -->
-                <div class="w-9 h-9 rounded-xl bg-[#8E5A36] text-white flex items-center justify-center shadow-sm">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <div class="ipad-shell max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-2xl bg-[#8E5A36] text-white flex items-center justify-center shadow-2xs shrink-0">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
                         <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
                         <line x1="6" y1="2" x2="6" y2="4"/>
@@ -147,24 +187,19 @@
                         <line x1="14" y1="2" x2="14" y2="4"/>
                     </svg>
                 </div>
-                <div>
-                    <h1 class="text-[18px] font-semibold tracking-tight text-[#1D1D1F] leading-tight">Учет списаний</h1>
-                </div>
+                <h1 class="text-[19px] sm:text-[21px] font-semibold tracking-tight text-[#1D1D1F] truncate">Списания</h1>
             </div>
 
-            <!-- Правая группа кнопок в шапке -->
-            <div class="flex items-center gap-2">
-                <!-- Кнопка настроек объема молока -->
+            <div class="flex items-center gap-2 shrink-0">
                 <button type="button" onclick="openSettingsModal()" aria-label="Настройки объема молока"
                     class="tap-active w-9 h-9 rounded-full bg-white border border-[#E5E5EA] text-[#1D1D1F] shadow-2xs flex items-center justify-center hover:bg-gray-50">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="3"/>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                     </svg>
                 </button>
 
-                <!-- Кнопка отмены последнего действия -->
-                <button type="button" id="undo-btn" onclick="undoLastAction()" disabled
+                <button type="button" onclick="undoLastAction()" id="undo-btn" disabled
                     class="tap-active flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-medium bg-white border border-[#E5E5EA] text-[#1D1D1F] shadow-2xs disabled:opacity-40 disabled:pointer-events-none hover:bg-gray-50">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 7v6h6"/>
@@ -173,14 +208,14 @@
                     <span>Отменить</span>
                 </button>
 
-                <!-- Кнопки для планшетов и десктопа (sm+) -->
+                <!-- Кнопки для планшетов и десктопа (md+) -->
                 <button type="button" onclick="openReportModal()"
-                    class="hidden sm:flex tap-active items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-semibold bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-2xs">
+                    class="hidden md:flex tap-active items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-semibold bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-2xs">
                     <span>Показать все расходы</span>
                 </button>
 
                 <button type="button" onclick="openResetModal()"
-                    class="hidden sm:flex tap-active items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-medium bg-white border border-[#E5E5EA] text-[#FF3B30] hover:bg-red-50 shadow-2xs">
+                    class="hidden md:flex tap-active items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-medium bg-white border border-[#E5E5EA] text-[#FF3B30] hover:bg-red-50 shadow-2xs">
                     <span>Сбросить</span>
                 </button>
             </div>
@@ -188,26 +223,28 @@
     </header>
 
     <!-- Основной контейнер -->
-    <main class="app-main max-w-3xl mx-auto px-4 sm:px-6 pt-5 space-y-6">
+    <main class="app-main ipad-shell max-w-3xl mx-auto px-4 sm:px-6 pt-5 sm:pt-6 space-y-6 sm:space-y-7">
 
         <!-- БЛОК 1: СПИСАНИЕ НАПИТКОВ (КАПУЧИНО) -->
         <section class="space-y-3">
-            <div class="flex items-center justify-between px-1">
+            <div class="flex items-center justify-between px-1 gap-2">
                 <h2 class="text-[13px] font-semibold uppercase tracking-wider text-[#86868B]">Напитки · Капучино</h2>
-                <span class="text-[12px] text-[#86868B]">Нажмите для списания +1</span>
+                <div class="flex items-center gap-2">
+                    <span id="last-cappuccino-timer" class="text-[12px] font-medium text-[#8E5A36] bg-[#F7F1EC] px-2.5 py-0.5 rounded-full tabular-nums">Последнее: —</span>
+                    <span class="hidden sm:inline text-[12px] text-[#86868B]">Нажмите для списания +1</span>
+                </div>
             </div>
 
             <!-- Единая сетка карточек S, M и L -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                
+            <div class="ipad-drinks-grid grid grid-cols-1 gap-3.5">
                 <!-- Капучино S -->
-                <div onclick="addDrink('S', 'cow', event)" role="button" tabindex="0"
-                    class="apple-card tap-active cursor-pointer p-4 relative overflow-hidden flex items-center justify-between gap-3">
-                    <div class="flex-1 text-left flex items-center gap-3.5 py-1">
+                <div onclick="addDrink('S', 'cow', event)" onkeydown="handleCardKeydown(event, () => addDrink('S', 'cow'))" role="button" tabindex="0"
+                    class="ipad-drink-card apple-card tap-active cursor-pointer p-4 relative overflow-hidden flex items-center justify-between gap-3 min-w-0">
+                    <div class="flex-1 text-left flex items-center gap-3.5 py-1 min-w-0">
                         <div class="w-12 h-12 rounded-2xl bg-[#F7F1EC] text-[#8E5A36] flex items-center justify-center shrink-0">
                             <span class="text-[18px] font-bold leading-none">S</span>
                         </div>
-                        <div class="text-[17px] font-semibold text-[#1D1D1F] leading-snug">Капучино S</div>
+                        <div class="text-[17px] font-semibold text-[#1D1D1F] leading-snug truncate">Капучино S</div>
                     </div>
 
                     <!-- Управление счетчиком S (только минус и количество) -->
@@ -222,14 +259,14 @@
                 </div>
 
                 <!-- Капучино M (единый вид, при нажатии — выбор молока) -->
-                <div onclick="openMilkModal('add', event)" role="button" tabindex="0"
-                    class="apple-card tap-active cursor-pointer p-4 relative overflow-hidden flex items-center justify-between gap-3">
+                <div onclick="openMilkModal('add')" onkeydown="handleCardKeydown(event, () => openMilkModal('add'))" role="button" tabindex="0"
+                    class="ipad-drink-card apple-card tap-active cursor-pointer p-4 relative overflow-hidden flex items-center justify-between gap-3 min-w-0">
                     <div class="flex-1 text-left flex items-center gap-3.5 py-1 min-w-0">
                         <div class="w-12 h-12 rounded-2xl bg-[#F7F1EC] text-[#8E5A36] flex items-center justify-center shrink-0">
                             <span class="text-[18px] font-bold leading-none">M</span>
                         </div>
                         <div class="min-w-0">
-                            <div class="text-[17px] font-semibold text-[#1D1D1F] leading-snug">Капучино M</div>
+                            <div class="text-[17px] font-semibold text-[#1D1D1F] leading-snug truncate">Капучино M</div>
                             <div id="m-milk-summary" class="text-[12px] text-[#86868B] truncate mt-0.5">Выбрать молоко</div>
                         </div>
                     </div>
@@ -246,13 +283,13 @@
                 </div>
 
                 <!-- Капучино L -->
-                <div onclick="addDrink('L', 'cow', event)" role="button" tabindex="0"
-                    class="apple-card tap-active cursor-pointer p-4 relative overflow-hidden flex items-center justify-between gap-3">
-                    <div class="flex-1 text-left flex items-center gap-3.5 py-1">
+                <div onclick="addDrink('L', 'cow', event)" onkeydown="handleCardKeydown(event, () => addDrink('L', 'cow'))" role="button" tabindex="0"
+                    class="ipad-drink-card apple-card tap-active cursor-pointer p-4 relative overflow-hidden flex items-center justify-between gap-3 min-w-0">
+                    <div class="flex-1 text-left flex items-center gap-3.5 py-1 min-w-0">
                         <div class="w-12 h-12 rounded-2xl bg-[#F7F1EC] text-[#8E5A36] flex items-center justify-center shrink-0">
                             <span class="text-[18px] font-bold leading-none">L</span>
                         </div>
-                        <div class="text-[17px] font-semibold text-[#1D1D1F] leading-snug">Капучино L</div>
+                        <div class="text-[17px] font-semibold text-[#1D1D1F] leading-snug truncate">Капучино L</div>
                     </div>
 
                     <!-- Управление счетчиком L (только минус и количество) -->
@@ -266,18 +303,69 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Двухчастная полоса под напитками: слева отдельное молоко, справа шоты -->
+            <div class="grid grid-cols-2 gap-2.5 sm:gap-3.5 pt-0.5">
+                <!-- Левая половина: отдельное добавление молока (объем + вид молока) -->
+                <div onclick="openStandaloneMilkModal('add')" onkeydown="handleCardKeydown(event, () => openStandaloneMilkModal('add'))" role="button" tabindex="0" aria-label="Добавить молоко"
+                    class="apple-card tap-active cursor-pointer p-3.5 sm:p-4 relative overflow-hidden flex items-center justify-between gap-2 min-w-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#EEF6FF] text-[#0071E3] flex items-center justify-center shrink-0">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 2h8"/>
+                                <path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/>
+                                <path d="M7 15a6.472 6.472 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0 bg-[#F5F5F7] p-1 rounded-2xl" onclick="event.stopPropagation()">
+                        <button type="button" onclick="event.stopPropagation(); handleRemoveStandaloneMilk()" aria-label="Уменьшить списание молока"
+                            class="tap-active w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white text-[#1D1D1F] shadow-2xs flex items-center justify-center text-[17px] font-medium hover:bg-gray-50 disabled:opacity-35"
+                            id="btn-minus-standalone-milk">
+                            −
+                        </button>
+                        <span id="count-standalone-milk" class="w-6 sm:w-7 text-center text-[15px] sm:text-[16px] font-semibold tabular-nums text-[#1D1D1F]">0</span>
+                    </div>
+                </div>
+
+                <!-- Правая половина: отдельное добавление шотов (8.5 г зерна за шот) -->
+                <div onclick="addShot(event)" onkeydown="handleCardKeydown(event, () => addShot())" role="button" tabindex="0" aria-label="Добавить шот"
+                    class="apple-card tap-active cursor-pointer p-3.5 sm:p-4 relative overflow-hidden flex items-center justify-between gap-2 min-w-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#F7F1EC] text-[#8E5A36] flex items-center justify-center shrink-0">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+                                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+                                <line x1="6" y1="2" x2="6" y2="4"/>
+                                <line x1="10" y1="2" x2="10" y2="4"/>
+                                <line x1="14" y1="2" x2="14" y2="4"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0 bg-[#F5F5F7] p-1 rounded-2xl" onclick="event.stopPropagation()">
+                        <button type="button" onclick="event.stopPropagation(); removeShot()" aria-label="Уменьшить количество шотов"
+                            class="tap-active w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white text-[#1D1D1F] shadow-2xs flex items-center justify-center text-[17px] font-medium hover:bg-gray-50 disabled:opacity-35"
+                            id="btn-minus-shots">
+                            −
+                        </button>
+                        <span id="count-shots" class="w-6 sm:w-7 text-center text-[15px] sm:text-[16px] font-semibold tabular-nums text-[#1D1D1F]">0</span>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <!-- БЛОК 2: ОТДЕЛЬНОЕ СПИСАНИЕ СТАКАНЧИКОВ -->
         <section class="space-y-3">
             <div class="flex items-center justify-between px-1">
-                <h2 class="text-[13px] font-semibold uppercase tracking-wider text-[#86868B]">Стаканчики (отдельный учет)</h2>
+                <h2 class="text-[13px] font-semibold uppercase tracking-wider text-[#86868B]">Стаканчики · отдельный учет</h2>
             </div>
 
-            <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+            <div class="ipad-cups-grid grid grid-cols-3 gap-2.5 sm:gap-3.5">
                 <!-- Стаканчик S -->
-                <div onclick="addCup('S', event)" role="button" tabindex="0"
-                    class="apple-card tap-active cursor-pointer p-3.5 sm:p-4 flex flex-col items-center text-center relative">
+                <div onclick="addCup('S', event)" onkeydown="handleCardKeydown(event, () => addCup('S'))" role="button" tabindex="0"
+                    class="ipad-cup-card apple-card tap-active cursor-pointer p-3.5 sm:p-5 flex flex-col items-center text-center relative min-w-0">
                     <div class="w-full flex flex-col items-center py-1 rounded-xl">
                         <div class="w-10 h-10 rounded-full bg-[#F5F5F7] text-[#1D1D1F] flex items-center justify-center mb-2">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -296,8 +384,8 @@
                 </div>
 
                 <!-- Стаканчик M -->
-                <div onclick="addCup('M', event)" role="button" tabindex="0"
-                    class="apple-card tap-active cursor-pointer p-3.5 sm:p-4 flex flex-col items-center text-center relative">
+                <div onclick="addCup('M', event)" onkeydown="handleCardKeydown(event, () => addCup('M'))" role="button" tabindex="0"
+                    class="ipad-cup-card apple-card tap-active cursor-pointer p-3.5 sm:p-5 flex flex-col items-center text-center relative min-w-0">
                     <div class="w-full flex flex-col items-center py-1 rounded-xl">
                         <div class="w-10 h-10 rounded-full bg-[#F5F5F7] text-[#1D1D1F] flex items-center justify-center mb-2">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -316,8 +404,8 @@
                 </div>
 
                 <!-- Стаканчик L -->
-                <div onclick="addCup('L', event)" role="button" tabindex="0"
-                    class="apple-card tap-active cursor-pointer p-3.5 sm:p-4 flex flex-col items-center text-center relative">
+                <div onclick="addCup('L', event)" onkeydown="handleCardKeydown(event, () => addCup('L'))" role="button" tabindex="0"
+                    class="ipad-cup-card apple-card tap-active cursor-pointer p-3.5 sm:p-5 flex flex-col items-center text-center relative min-w-0">
                     <div class="w-full flex flex-col items-center py-1 rounded-xl">
                         <div class="w-10 h-10 rounded-full bg-[#F5F5F7] text-[#1D1D1F] flex items-center justify-center mb-2">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -337,10 +425,10 @@
             </div>
         </section>
 
-        <!-- БЛОК 3: КНОПКИ ИТОГОВОГО ОТЧЕТА И СБРОСА (ДЛЯ ДЕСКТОПА И ПЛАНШЕТА) -->
-        <section class="pt-2 hidden sm:flex items-center gap-3.5">
+        <!-- БЛОК 3: КНОПКИ ИТОГОВОГО ОТЧЕТА И СБРОСА (ДЛЯ ПЛАНШЕТА И ДЕСКТОПА) -->
+        <section class="pt-2 hidden md:flex items-center gap-3.5">
             <button type="button" onclick="openReportModal()"
-                class="tap-active flex-1 h-13 py-3.5 px-6 rounded-2xl bg-[#0071E3] hover:bg-[#0077ED] text-white font-semibold text-[16px] shadow-sm flex items-center justify-center gap-2">
+                class="tap-active flex-1 py-3.5 px-6 rounded-2xl bg-[#0071E3] hover:bg-[#0077ED] text-white font-semibold text-[16px] shadow-sm flex items-center justify-center gap-2">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                     <polyline points="14 2 14 8 20 8"/>
@@ -363,8 +451,8 @@
         </section>
     </main>
 
-    <!-- НИЖНЯЯ ЗАКРЕПЛЕННАЯ ПАНЕЛЬ ДЕЙСТВИЙ ДЛЯ МОБИЛЬНЫХ ЭКРАНОВ -->
-    <div class="bottom-action-bar sm:hidden fixed bottom-0 inset-x-0 z-20 bg-[#F5F5F7]/90 backdrop-blur-md border-t border-[#E5E5EA] px-4">
+    <!-- НИЖНЯЯ ЗАКРЕПЛЕННАЯ ПАНЕЛЬ ДЕЙСТВИЙ ДЛЯ ТЕЛЕФОНОВ (<768px) -->
+    <div class="bottom-action-bar md:hidden fixed bottom-0 inset-x-0 z-20 bg-[#F5F5F7]/90 backdrop-blur-md border-t border-[#E5E5EA] px-4">
         <div class="max-w-3xl mx-auto flex items-center gap-2.5">
             <button type="button" onclick="openReportModal()"
                 class="tap-active flex-1 py-3.5 px-5 rounded-2xl bg-[#0071E3] active:bg-[#0077ED] text-white font-semibold text-[16px] shadow-sm flex items-center justify-center gap-2">
@@ -403,8 +491,42 @@
                     ✕
                 </button>
             </div>
-            <div id="milk-modal-list" class="p-3.5 space-y-2.5">
+            <div id="milk-modal-list" class="p-3.5 space-y-2.5 max-h-[70vh] overflow-y-auto no-scrollbar">
                 <!-- Список видов молока генерируется динамически -->
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ВЫБОР ОБЪЕМА И ВИДА МОЛОКА ДЛЯ ОТДЕЛЬНОГО СПИСАНИЯ -->
+    <div id="standalone-milk-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4" onclick="closeModalOnBackdrop(event, 'standalone-milk-modal')">
+        <div class="centered-modal-animate bg-[#F5F5F7] w-full max-w-sm rounded-[28px] shadow-2xl border border-white/80 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="bg-white px-5 py-4 border-b border-[#E5E5EA]/80 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 id="standalone-milk-modal-title" class="text-[18px] font-semibold text-[#1D1D1F] tracking-tight">Списание молока</h3>
+                    <p id="standalone-milk-modal-subtitle" class="text-[12px] text-[#86868B] mt-0.5">Выберите объем и вид молока</p>
+                </div>
+                <button type="button" onclick="closeStandaloneMilkModal()" aria-label="Закрыть окно выбора молока"
+                    class="tap-active w-8 h-8 rounded-full bg-[#F5F5F7] text-[#86868B] hover:text-[#1D1D1F] flex items-center justify-center text-[16px] font-semibold">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-4 overflow-y-auto space-y-3.5 no-scrollbar">
+                <!-- Выбор объема (мл) из сохраненных настроек S / M / L -->
+                <div class="bg-white rounded-2xl p-3.5 border border-[#E5E5EA]/70 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[12px] font-semibold uppercase tracking-wider text-[#86868B]">Объем из настроек</span>
+                        <span id="standalone-selected-volume-label" class="text-[13px] font-bold text-[#0071E3] tabular-nums">S · 200 мл</span>
+                    </div>
+                    <div id="standalone-volume-pills" class="grid grid-cols-3 gap-2">
+                        <!-- Три сохраненных размера (S, M, L) заполняются динамически -->
+                    </div>
+                </div>
+
+                <!-- Выбор вида молока -->
+                <div id="standalone-milk-list" class="space-y-2">
+                    <!-- Список видов молока генерируется динамически -->
+                </div>
             </div>
         </div>
     </div>
@@ -470,30 +592,30 @@
 
     <!-- МОДАЛЬНОЕ ОКНО: ИТОГОВЫЙ ОТЧЕТ О РАСХОДАХ -->
     <div id="report-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4" onclick="closeModalOnBackdrop(event, 'report-modal')">
-        <div class="centered-modal-animate bg-[#F5F5F7] w-full max-w-md rounded-[28px] shadow-2xl border border-white/80 overflow-hidden max-h-[88vh] flex flex-col">
-            <div class="bg-white px-5 py-4 border-b border-[#E5E5EA]/80 flex items-center justify-between shrink-0">
+        <div class="centered-modal-animate bg-[#F5F5F7] w-full max-w-md rounded-[24px] shadow-2xl border border-white/80 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="bg-white px-4 py-3 border-b border-[#E5E5EA]/80 flex items-center justify-between shrink-0">
                 <div>
-                    <h3 class="text-[18px] font-semibold text-[#1D1D1F] tracking-tight">Все расходы за смену</h3>
-                    <p id="report-subtitle" class="text-[12px] text-[#86868B] mt-0.5">Сформировано</p>
+                    <h3 class="text-[16px] font-semibold text-[#1D1D1F] tracking-tight leading-tight">Все расходы за смену</h3>
+                    <p id="report-subtitle" class="text-[11px] text-[#86868B] mt-0.5 leading-none">Сформировано</p>
                 </div>
                 <button type="button" onclick="closeReportModal()" aria-label="Закрыть отчет"
-                    class="tap-active w-8 h-8 rounded-full bg-[#F5F5F7] text-[#86868B] hover:text-[#1D1D1F] flex items-center justify-center text-[16px] font-semibold">
+                    class="tap-active w-7 h-7 rounded-full bg-[#F5F5F7] text-[#86868B] hover:text-[#1D1D1F] flex items-center justify-center text-[14px] font-semibold">
                     ✕
                 </button>
             </div>
 
-            <div id="report-content" class="p-4 overflow-y-auto space-y-3 no-scrollbar">
+            <div id="report-content" class="p-3 overflow-y-auto space-y-2 no-scrollbar">
                 <!-- Содержимое отчета формируется в openReportModal() -->
             </div>
 
-            <div class="bg-white px-5 py-3.5 border-t border-[#E5E5EA] flex items-center gap-2.5 shrink-0">
+            <div class="bg-white px-4 py-3 border-b border-[#E5E5EA] flex items-center gap-2.5 shrink-0">
                 <button type="button" onclick="closeReportModal()"
-                    class="tap-active py-2.5 px-4 rounded-xl bg-[#F5F5F7] hover:bg-[#E5E5EA]/70 text-[#1D1D1F] font-semibold text-[14px]">
+                    class="tap-active min-h-[46px] py-3.5 px-4 rounded-xl bg-[#F5F5F7] hover:bg-[#E5E5EA]/70 text-[#1D1D1F] font-semibold text-[15px]">
                     Закрыть
                 </button>
                 <button type="button" onclick="copyReportToClipboard()"
-                    class="tap-active flex-1 py-2.5 px-4 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white font-semibold text-[15px] flex items-center justify-center gap-2">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    class="tap-active min-h-[46px] flex-1 py-3.5 px-4 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white font-semibold text-[16px] flex items-center justify-center gap-2">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
                         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                     </svg>
@@ -556,12 +678,15 @@
             L: { beans: 25.5, milk: 300 }
         };
 
+        const SHOT_BEANS_GRAMS = 8.5;
+
+        // Логичный порядок: Коровье первым, затем растительные (Миндальное, Овсяное, Фундучное с зеленым акцентом), Банановое последним
         const MILK_TYPES = [
             { id: 'cow', name: 'Коровье', badge: 'Классика', dotColor: '#0071E3' },
-            { id: 'hazelnut', name: 'Фундучное', badge: 'Орех', dotColor: '#A26B38' },
+            { id: 'almond', name: 'Миндальное', badge: 'Орех', dotColor: '#C87D55' },
             { id: 'oat', name: 'Овсяное', badge: 'Злак', dotColor: '#D49A42' },
-            { id: 'banana', name: 'Банановое', badge: 'Фрукт', dotColor: '#E5B822' },
-            { id: 'almond', name: 'Миндальное', badge: 'Орех', dotColor: '#C87D55' }
+            { id: 'hazelnut', name: 'Фундучное', badge: 'Орех', dotColor: '#28A745' },
+            { id: 'banana', name: 'Банановое', badge: 'Фрукт', dotColor: '#E5B822' }
         ];
 
         const STORAGE_KEY = 'barista_writeoff_state_v1';
@@ -572,9 +697,9 @@
                 const raw = localStorage.getItem(MILK_SETTINGS_KEY);
                 if (!raw) return { ...DEFAULT_MILK_VOLUMES };
                 const parsed = JSON.parse(raw);
-                const s = Number(parsed?.S);
-                const m = Number(parsed?.M);
-                const l = Number(parsed?.L);
+                const s = Number(parsed && parsed.S);
+                const m = Number(parsed && parsed.M);
+                const l = Number(parsed && parsed.L);
                 return {
                     S: Number.isFinite(s) && s > 0 ? s : DEFAULT_MILK_VOLUMES.S,
                     M: Number.isFinite(m) && m > 0 ? m : DEFAULT_MILK_VOLUMES.M,
@@ -662,16 +787,23 @@
                         almond: 0
                     }
                 },
+                standaloneMilk: {
+                    cow: 0,
+                    hazelnut: 0,
+                    oat: 0,
+                    banana: 0,
+                    almond: 0
+                },
+                shots: 0,
                 cups: {
                     S: 0,
                     M: 0,
                     L: 0
                 },
+                lastCappuccinoAt: null,
                 history: [] // Стек действий для кнопки "Отменить"
             };
         }
-
-        let state = loadState();
 
         /**
          * Загрузка и сохранение в localStorage
@@ -681,28 +813,67 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return getDefaultState();
                 const parsed = JSON.parse(raw);
+                const drinks = parsed && parsed.drinks ? parsed.drinks : {};
+                const mDrinks = drinks && drinks.M ? drinks.M : {};
+                const standaloneMilk = parsed && parsed.standaloneMilk ? parsed.standaloneMilk : {};
+                const cups = parsed && parsed.cups ? parsed.cups : {};
+                const rawTs = parsed ? parsed.lastCappuccinoAt : null;
+                const validTs = (typeof rawTs === 'number' && Number.isFinite(rawTs) && rawTs > 0) ? rawTs : null;
                 return {
                     drinks: {
-                        S: Number(parsed?.drinks?.S) || 0,
-                        L: Number(parsed?.drinks?.L) || 0,
+                        S: Number(drinks.S) || 0,
+                        L: Number(drinks.L) || 0,
                         M: {
-                            cow: Number(parsed?.drinks?.M?.cow) || 0,
-                            hazelnut: Number(parsed?.drinks?.M?.hazelnut) || 0,
-                            oat: Number(parsed?.drinks?.M?.oat) || 0,
-                            banana: Number(parsed?.drinks?.M?.banana) || 0,
-                            almond: Number(parsed?.drinks?.M?.almond) || 0
+                            cow: Number(mDrinks.cow) || 0,
+                            hazelnut: Number(mDrinks.hazelnut) || 0,
+                            oat: Number(mDrinks.oat) || 0,
+                            banana: Number(mDrinks.banana) || 0,
+                            almond: Number(mDrinks.almond) || 0
                         }
                     },
-                    cups: {
-                        S: Number(parsed?.cups?.S) || 0,
-                        M: Number(parsed?.cups?.M) || 0,
-                        L: Number(parsed?.cups?.L) || 0
+                    standaloneMilk: {
+                        cow: Number(standaloneMilk.cow) || 0,
+                        hazelnut: Number(standaloneMilk.hazelnut) || 0,
+                        oat: Number(standaloneMilk.oat) || 0,
+                        banana: Number(standaloneMilk.banana) || 0,
+                        almond: Number(standaloneMilk.almond) || 0
                     },
-                    history: Array.isArray(parsed?.history) ? parsed.history.slice(-30) : []
+                    shots: Math.max(0, Number(parsed && parsed.shots) || 0),
+                    cups: {
+                        S: Number(cups.S) || 0,
+                        M: Number(cups.M) || 0,
+                        L: Number(cups.L) || 0
+                    },
+                    lastCappuccinoAt: validTs,
+                    history: Array.isArray(parsed && parsed.history) ? parsed.history.slice(-30) : []
                 };
             } catch (e) {
                 return getDefaultState();
             }
+        }
+
+        let state = loadState();
+
+        function formatElapsedCappuccinoTime(timestamp) {
+            if (!timestamp) return 'Последнее: —';
+            const elapsedSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+            const hours = Math.floor(elapsedSec / 3600);
+            const minutes = Math.floor((elapsedSec % 3600) / 60);
+            const seconds = elapsedSec % 60;
+
+            if (hours > 0) {
+                return `Последнее: ${hours}ч ${String(minutes).padStart(2, '0')}м`;
+            }
+            if (minutes > 0) {
+                return `Последнее: ${minutes}м ${String(seconds).padStart(2, '0')}с`;
+            }
+            return `Последнее: ${seconds}с`;
+        }
+
+        function renderLastCappuccinoTimer() {
+            const timerEl = document.getElementById('last-cappuccino-timer');
+            if (!timerEl) return;
+            timerEl.textContent = formatElapsedCappuccinoTime(state.lastCappuccinoAt);
         }
 
         function saveState() {
@@ -714,25 +885,44 @@
         }
 
         /**
+         * Поддержка активации карточек с клавиатуры (Enter / Space)
+         */
+        function handleCardKeydown(event, action) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                action();
+            }
+        }
+
+        /**
          * Визуальный эффект всплывающего "+1" при нажатии
          */
         function spawnFloatingPlus(event, text = '+1', color = '#8E5A36') {
-            if (!event || !event.currentTarget) return;
-            const rect = event.currentTarget.getBoundingClientRect();
+            const target = event && event.currentTarget ? event.currentTarget : null;
+            const rect = target ? target.getBoundingClientRect() : null;
             const badge = document.createElement('span');
             badge.className = 'floating-badge text-[14px] font-bold px-2 py-0.5 rounded-full shadow-sm bg-white border border-[#E5E5EA]';
             badge.style.color = color;
             badge.textContent = text;
 
-            const x = event.clientX ? event.clientX - 14 : rect.left + rect.width / 2 - 14;
-            const y = event.clientY ? event.clientY - 18 : rect.top + 6;
+            let x = window.innerWidth / 2 - 14;
+            let y = window.innerHeight / 2 - 18;
+
+            if (event && typeof event.clientX === 'number' && typeof event.clientY === 'number' && (event.clientX > 0 || event.clientY > 0)) {
+                x = event.clientX - 14;
+                y = event.clientY - 18;
+            } else if (rect) {
+                x = rect.left + rect.width / 2 - 14;
+                y = rect.top + 6;
+            }
 
             badge.style.left = `${x}px`;
             badge.style.top = `${y}px`;
-            badge.style.position = 'fixed';
 
             document.body.appendChild(badge);
-            setTimeout(() => badge.remove(), 650);
+            setTimeout(() => {
+                if (badge.parentNode) badge.parentNode.removeChild(badge);
+            }, 650);
         }
 
         /**
@@ -747,6 +937,7 @@
                 state.drinks.M[milkType] = (state.drinks.M[milkType] || 0) + 1;
             }
 
+            state.lastCappuccinoAt = Date.now();
             state.history.push({ type: 'drink', size, milkType, delta: 1 });
             if (state.history.length > 30) state.history.shift();
 
@@ -793,6 +984,56 @@
         }
 
         /**
+         * Логика отдельного добавления и уменьшения шотов (8.5 г зерна за шот)
+         */
+        function addShot(event = null) {
+            state.shots = (state.shots || 0) + 1;
+            state.history.push({ type: 'shot', delta: 1 });
+            if (state.history.length > 30) state.history.shift();
+
+            spawnFloatingPlus(event, '+1', '#8E5A36');
+            saveState();
+            renderUI();
+        }
+
+        function removeShot() {
+            if ((state.shots || 0) > 0) {
+                state.shots -= 1;
+                state.history.push({ type: 'shot', delta: -1 });
+                if (state.history.length > 30) state.history.shift();
+                saveState();
+                renderUI();
+            }
+        }
+
+        /**
+         * Логика отдельного добавления и уменьшения молока (в мл по виду молока)
+         */
+        function addStandaloneMilk(milkId, volumeMl, event = null) {
+            const validVol = Number(volumeMl);
+            if (!Number.isFinite(validVol) || validVol <= 0) return;
+
+            state.standaloneMilk[milkId] = (Number(state.standaloneMilk[milkId]) || 0) + validVol;
+            state.history.push({ type: 'standaloneMilk', milkId, amount: validVol, delta: 1 });
+            if (state.history.length > 30) state.history.shift();
+
+            spawnFloatingPlus(event, `+${formatNumber(validVol)} мл`, '#0071E3');
+            saveState();
+            renderUI();
+        }
+
+        function removeStandaloneMilk(milkId, amountMl) {
+            const current = Number(state.standaloneMilk[milkId]) || 0;
+            if (current <= 0) return;
+            const step = (typeof amountMl === 'number' && amountMl > 0) ? Math.min(current, amountMl) : current;
+            state.standaloneMilk[milkId] = Math.max(0, current - step);
+            state.history.push({ type: 'standaloneMilk', milkId, amount: step, delta: -1 });
+            if (state.history.length > 30) state.history.shift();
+            saveState();
+            renderUI();
+        }
+
+        /**
          * Отмена последнего действия (Undo)
          */
         function undoLastAction() {
@@ -809,6 +1050,12 @@
                 }
             } else if (last.type === 'cup') {
                 state.cups[last.size] = Math.max(0, (state.cups[last.size] || 0) - last.delta);
+            } else if (last.type === 'shot') {
+                state.shots = Math.max(0, (state.shots || 0) - last.delta);
+            } else if (last.type === 'standaloneMilk') {
+                const amt = Number(last.amount) || 0;
+                const cur = Number(state.standaloneMilk[last.milkId]) || 0;
+                state.standaloneMilk[last.milkId] = Math.max(0, cur - (last.delta * amt));
             }
 
             saveState();
@@ -826,20 +1073,35 @@
             const countMTotal = Object.values(countMByMilk).reduce((sum, val) => sum + val, 0);
             const totalDrinks = countS + countMTotal + countL;
 
-            // Расход зерна (в граммах)
-            const beansGrams = (countS * RECIPES.S.beans) +
-                               (countMTotal * RECIPES.M.beans) +
-                               (countL * RECIPES.L.beans);
+            const shotsCount = Math.max(0, Number(state.shots) || 0);
+            const shotsBeansGrams = shotsCount * SHOT_BEANS_GRAMS;
 
-            // Расход молока по видам (в мл)
+            // Расход зерна (в граммах): напитки + отдельные шоты
+            const drinksBeansGrams = (countS * RECIPES.S.beans) +
+                                     (countMTotal * RECIPES.M.beans) +
+                                     (countL * RECIPES.L.beans);
+            const beansGrams = drinksBeansGrams + shotsBeansGrams;
+
+            // Отдельное молоко по видам (в мл)
+            const standaloneMilkByType = {
+                cow: Number(state.standaloneMilk.cow) || 0,
+                hazelnut: Number(state.standaloneMilk.hazelnut) || 0,
+                oat: Number(state.standaloneMilk.oat) || 0,
+                banana: Number(state.standaloneMilk.banana) || 0,
+                almond: Number(state.standaloneMilk.almond) || 0
+            };
+            const standaloneMilkTotalMl = Object.values(standaloneMilkByType).reduce((sum, val) => sum + val, 0);
+
+            // Расход молока по видам (в мл): напитки + отдельное молоко
             const milkBreakdown = {
                 cow: (countS * RECIPES.S.milk) +
                      (countMByMilk.cow * RECIPES.M.milk) +
-                     (countL * RECIPES.L.milk),
-                hazelnut: countMByMilk.hazelnut * RECIPES.M.milk,
-                oat: countMByMilk.oat * RECIPES.M.milk,
-                banana: countMByMilk.banana * RECIPES.M.milk,
-                almond: countMByMilk.almond * RECIPES.M.milk
+                     (countL * RECIPES.L.milk) +
+                     standaloneMilkByType.cow,
+                hazelnut: (countMByMilk.hazelnut * RECIPES.M.milk) + standaloneMilkByType.hazelnut,
+                oat: (countMByMilk.oat * RECIPES.M.milk) + standaloneMilkByType.oat,
+                banana: (countMByMilk.banana * RECIPES.M.milk) + standaloneMilkByType.banana,
+                almond: (countMByMilk.almond * RECIPES.M.milk) + standaloneMilkByType.almond
             };
 
             const totalMilkMl = Object.values(milkBreakdown).reduce((sum, val) => sum + val, 0);
@@ -856,7 +1118,11 @@
                 countMByMilk,
                 countL,
                 totalDrinks,
+                shotsCount,
+                shotsBeansGrams,
                 beansGrams,
+                standaloneMilkByType,
+                standaloneMilkTotalMl,
                 milkBreakdown,
                 totalMilkMl,
                 cupsS,
@@ -897,66 +1163,90 @@
             document.getElementById('count-L').textContent = totals.countL;
             document.getElementById('btn-minus-L').disabled = totals.countL === 0;
 
-            // Счетчики стаканчиков
-            ['S', 'M', 'L'].forEach(size => {
-                const val = state.cups[size];
-                document.getElementById(`cup-count-${size}`).textContent = val;
-                document.getElementById(`btn-cup-minus-${size}`).disabled = val === 0;
-            });
+            // Отдельное молоко (левая половина полосы)
+            const standaloneCount = MILK_TYPES.filter(m => (totals.standaloneMilkByType[m.id] || 0) > 0).length;
+            document.getElementById('count-standalone-milk').textContent = standaloneCount;
+            document.getElementById('btn-minus-standalone-milk').disabled = totals.standaloneMilkTotalMl === 0;
 
-            // Кнопка отмены
+            // Отдельные шоты (правая половина полосы)
+            document.getElementById('count-shots').textContent = totals.shotsCount;
+            document.getElementById('btn-minus-shots').disabled = totals.shotsCount === 0;
+
+            // Счетчики стаканчиков
+            document.getElementById('cup-count-S').textContent = totals.cupsS;
+            document.getElementById('cup-count-M').textContent = totals.cupsM;
+            document.getElementById('cup-count-L').textContent = totals.cupsL;
+
+            document.getElementById('btn-cup-minus-S').disabled = totals.cupsS === 0;
+            document.getElementById('btn-cup-minus-M').disabled = totals.cupsM === 0;
+            document.getElementById('btn-cup-minus-L').disabled = totals.cupsL === 0;
+
+            // Состояние кнопки "Отменить"
             document.getElementById('undo-btn').disabled = state.history.length === 0;
+
+            // Таймер последнего добавления капучино
+            renderLastCappuccinoTimer();
         }
 
         /**
-         * Модальное окно выбора молока для Капучино M (добавление или вычитание)
+         * Модальное окно выбора молока для Капучино M (добавление или уменьшение)
          */
-        let milkModalMode = 'add'; // 'add' | 'remove'
+        let milkModalMode = 'add';
 
         function openMilkModal(mode = 'add') {
             milkModalMode = mode;
+            const modal = document.getElementById('milk-modal');
             const titleEl = document.getElementById('milk-modal-title');
             const subtitleEl = document.getElementById('milk-modal-subtitle');
             const listEl = document.getElementById('milk-modal-list');
 
-            if (mode === 'add') {
-                titleEl.textContent = 'Капучино M';
-                subtitleEl.textContent = 'Выберите молоко для списания';
+            if (mode === 'remove') {
+                titleEl.textContent = 'Списать Капучино M';
+                subtitleEl.textContent = 'Выберите, какое молоко уменьшить на 1';
             } else {
-                titleEl.textContent = 'Уменьшить Капучино M';
-                subtitleEl.textContent = 'Выберите, какое молоко вычесть';
+                titleEl.textContent = 'Капучино M';
+                subtitleEl.textContent = `Выберите молоко (${formatNumber(RECIPES.M.milk)} мл · ${formatNumber(RECIPES.M.beans)} г)`;
             }
 
-            listEl.innerHTML = MILK_TYPES.map(milk => {
-                const count = state.drinks.M[milk.id] || 0;
-                const isDisabled = mode === 'remove' && count === 0;
-                return `
-                    <button type="button" ${isDisabled ? 'disabled' : ''}
-                        onclick="selectMilkForM('${milk.id}', event)"
-                        class="tap-active w-full bg-white rounded-2xl px-4 py-4 border border-[#E5E5EA]/70 shadow-2xs flex items-center justify-between transition-all disabled:opacity-40 disabled:pointer-events-none hover:border-[#8E5A36]/40">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background-color: ${milk.dotColor}18">
-                                <span class="w-3.5 h-3.5 rounded-full" style="background-color: ${milk.dotColor}"></span>
-                            </div>
-                            <span class="text-[17px] font-semibold text-[#1D1D1F]">${milk.name}</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="px-2.5 py-1 rounded-full text-[13px] font-semibold tabular-nums ${
-                                count > 0 ? 'bg-[#F7F1EC] text-[#8E5A36]' : 'bg-[#F5F5F7] text-[#86868B]'
-                            }">
-                                ${count} шт.
-                            </span>
-                            <span class="w-8 h-8 rounded-xl flex items-center justify-center text-[15px] font-bold ${
-                                mode === 'add' ? 'bg-[#F7F1EC] text-[#8E5A36]' : 'bg-red-50 text-[#FF3B30]'
-                            }">
-                                ${mode === 'add' ? '+1' : '−1'}
-                            </span>
-                        </div>
-                    </button>
-                `;
-            }).join('');
+            listEl.innerHTML = '';
 
-            const modal = document.getElementById('milk-modal');
+            MILK_TYPES.forEach(milk => {
+                const currentCount = state.drinks.M[milk.id] || 0;
+                if (mode === 'remove' && currentCount === 0) return;
+
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = 'tap-active w-full bg-white hover:bg-[#FAFAFC] border border-[#E5E5EA]/80 rounded-2xl px-4 py-3.5 flex items-center justify-between text-left shadow-2xs';
+                row.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${milk.dotColor}"></span>
+                        <div class="min-w-0">
+                            <div class="text-[16px] font-semibold text-[#1D1D1F] truncate">${milk.name}</div>
+                            <div class="text-[12px] text-[#86868B]">${milk.badge}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="px-2.5 py-1 rounded-xl bg-[#F5F5F7] text-[14px] font-semibold tabular-nums text-[#1D1D1F]">${currentCount}</span>
+                        <span class="text-[14px] font-bold ${mode === 'remove' ? 'text-[#FF3B30]' : 'text-[#0071E3]'}">${mode === 'remove' ? '−1' : '+1'}</span>
+                    </div>
+                `;
+
+                row.addEventListener('click', (e) => {
+                    if (mode === 'remove') {
+                        removeDrink('M', milk.id);
+                    } else {
+                        addDrink('M', milk.id, e);
+                    }
+                    closeMilkModal();
+                });
+
+                listEl.appendChild(row);
+            });
+
+            if (listEl.children.length === 0) {
+                listEl.innerHTML = `<div class="bg-white rounded-2xl p-4 text-center text-[14px] text-[#86868B]">Нет списанных порций Капучино M</div>`;
+            }
+
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
@@ -967,136 +1257,233 @@
             modal.classList.remove('flex');
         }
 
-        function selectMilkForM(milkId, event) {
-            if (milkModalMode === 'add') {
-                addDrink('M', milkId, event);
-                closeMilkModal();
-            } else {
-                removeDrink('M', milkId);
-                closeMilkModal();
-            }
-        }
-
         function handleRemoveCappuccinoM() {
-            const activeMilks = MILK_TYPES.filter(m => (state.drinks.M[m.id] || 0) > 0);
-            if (activeMilks.length === 0) return;
-            if (activeMilks.length === 1) {
-                removeDrink('M', activeMilks[0].id);
+            const entries = Object.entries(state.drinks.M).filter(([, count]) => count > 0);
+            if (entries.length === 0) return;
+            if (entries.length === 1) {
+                removeDrink('M', entries[0][0]);
             } else {
                 openMilkModal('remove');
             }
         }
 
         /**
-         * Модальное окно итогового отчета
+         * Модальное окно отдельного списания молока (только 3 сохраненных объема S, M, L + вид молока)
+         */
+        let standaloneMilkModalMode = 'add';
+        let standaloneSelectedSize = 'M';
+
+        function getSavedMilkSizeOptions() {
+            return [
+                { key: 'S', label: `S · ${formatNumber(milkVolumes.S)} мл`, ml: Number(milkVolumes.S) || DEFAULT_MILK_VOLUMES.S },
+                { key: 'M', label: `M · ${formatNumber(milkVolumes.M)} мл`, ml: Number(milkVolumes.M) || DEFAULT_MILK_VOLUMES.M },
+                { key: 'L', label: `L · ${formatNumber(milkVolumes.L)} мл`, ml: Number(milkVolumes.L) || DEFAULT_MILK_VOLUMES.L }
+            ];
+        }
+
+        function getSelectedStandaloneVolumeMl() {
+            const options = getSavedMilkSizeOptions();
+            const found = options.find(opt => opt.key === standaloneSelectedSize) || options[1] || options[0];
+            return found ? found.ml : DEFAULT_MILK_VOLUMES.M;
+        }
+
+        function updateStandaloneVolumeUI(sizeKey) {
+            const options = getSavedMilkSizeOptions();
+            const matched = options.find(opt => opt.key === sizeKey) || options.find(opt => opt.key === standaloneSelectedSize) || options[1] || options[0];
+            standaloneSelectedSize = matched.key;
+
+            const labelEl = document.getElementById('standalone-selected-volume-label');
+            if (labelEl) {
+                labelEl.textContent = matched.label;
+            }
+
+            const pillsContainer = document.getElementById('standalone-volume-pills');
+            if (pillsContainer) {
+                pillsContainer.querySelectorAll('button[data-size]').forEach(btn => {
+                    const btnSize = btn.getAttribute('data-size');
+                    const opt = options.find(item => item.key === btnSize);
+                    if (opt) {
+                        btn.textContent = opt.label;
+                    }
+                    if (btnSize === standaloneSelectedSize) {
+                        btn.className = 'tap-active px-2.5 py-2 rounded-xl text-[12px] font-semibold bg-[#0071E3] text-white tabular-nums text-center';
+                    } else {
+                        btn.className = 'tap-active px-2.5 py-2 rounded-xl text-[12px] font-semibold bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA]/80 tabular-nums text-center';
+                    }
+                });
+            }
+        }
+
+        function renderStandaloneVolumePills() {
+            const container = document.getElementById('standalone-volume-pills');
+            if (!container) return;
+            container.innerHTML = '';
+            const options = getSavedMilkSizeOptions();
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.setAttribute('data-size', opt.key);
+                btn.textContent = opt.label;
+                btn.addEventListener('click', () => {
+                    updateStandaloneVolumeUI(opt.key);
+                });
+                container.appendChild(btn);
+            });
+            updateStandaloneVolumeUI(standaloneSelectedSize);
+        }
+
+        function openStandaloneMilkModal(mode = 'add') {
+            standaloneMilkModalMode = mode;
+            const modal = document.getElementById('standalone-milk-modal');
+            const titleEl = document.getElementById('standalone-milk-modal-title');
+            const subtitleEl = document.getElementById('standalone-milk-modal-subtitle');
+            const listEl = document.getElementById('standalone-milk-list');
+
+            renderStandaloneVolumePills();
+
+            if (mode === 'remove') {
+                titleEl.textContent = 'Уменьшить молоко';
+                subtitleEl.textContent = 'Выберите размер и молоко для уменьшения';
+            } else {
+                titleEl.textContent = 'Списание молока';
+                subtitleEl.textContent = 'Выберите размер и вид молока';
+            }
+
+            listEl.innerHTML = '';
+
+            MILK_TYPES.forEach(milk => {
+                const currentMl = Number(state.standaloneMilk[milk.id]) || 0;
+                if (mode === 'remove' && currentMl <= 0) return;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'tap-active w-full bg-white hover:bg-[#FAFAFC] border border-[#E5E5EA]/80 rounded-2xl px-4 py-3 flex items-center justify-between text-left shadow-2xs';
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${milk.dotColor}"></span>
+                        <div class="min-w-0">
+                            <div class="text-[15px] font-semibold text-[#1D1D1F] truncate">${milk.name}</div>
+                            <div class="text-[12px] text-[#86868B] tabular-nums">Отдельно списано: ${formatNumber(currentMl)} мл</div>
+                        </div>
+                    </div>
+                    <span class="text-[13px] font-bold shrink-0 ${mode === 'remove' ? 'text-[#FF3B30]' : 'text-[#0071E3]'}">
+                        ${mode === 'remove' ? '−' : '+'}
+                    </span>
+                `;
+
+                btn.addEventListener('click', (e) => {
+                    const selectedMl = getSelectedStandaloneVolumeMl();
+                    if (mode === 'remove') {
+                        removeStandaloneMilk(milk.id, selectedMl);
+                    } else {
+                        addStandaloneMilk(milk.id, selectedMl, e);
+                    }
+                    closeStandaloneMilkModal();
+                });
+
+                listEl.appendChild(btn);
+            });
+
+            if (listEl.children.length === 0) {
+                listEl.innerHTML = `<div class="bg-white rounded-2xl p-4 text-center text-[14px] text-[#86868B]">Нет отдельного списания молока</div>`;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeStandaloneMilkModal() {
+            const modal = document.getElementById('standalone-milk-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleRemoveStandaloneMilk() {
+            const nonZero = MILK_TYPES.filter(m => (Number(state.standaloneMilk[m.id]) || 0) > 0);
+            if (nonZero.length === 0) return;
+            if (nonZero.length === 1) {
+                const milkId = nonZero[0].id;
+                const currentMl = Number(state.standaloneMilk[milkId]) || 0;
+                const lastStandalone = [...state.history].reverse().find(item => item.type === 'standaloneMilk' && item.milkId === milkId && item.delta === 1);
+                const step = lastStandalone && lastStandalone.amount ? Math.min(currentMl, lastStandalone.amount) : currentMl;
+                removeStandaloneMilk(milkId, step);
+            } else {
+                openStandaloneMilkModal('remove');
+            }
+        }
+
+        /**
+         * Модальное окно итогового отчета о расходах за смену
          */
         function openReportModal() {
             const totals = calculateTotals();
+            const modal = document.getElementById('report-modal');
+            const contentEl = document.getElementById('report-content');
+            const subtitleEl = document.getElementById('report-subtitle');
+
             const now = new Date();
-            const dateStr = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-            document.getElementById('report-subtitle').textContent = `Сформировано: ${dateStr}`;
+            const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            subtitleEl.textContent = `Сформировано в ${timeStr}`;
 
-            const beansKg = (totals.beansGrams / 1000).toFixed(3);
-
-            // Формируем список молока
-            const milkRowsHtml = MILK_TYPES.map(milk => {
-                const ml = totals.milkBreakdown[milk.id];
-                const liters = (ml / 1000).toFixed(2);
-                const hasUsage = ml > 0;
+            const milkRowsHtml = MILK_TYPES.map(m => {
+                const ml = totals.milkBreakdown[m.id] || 0;
                 return `
-                    <div class="flex items-center justify-between py-2.5 border-b border-[#E5E5EA]/70 last:border-none ${hasUsage ? '' : 'opacity-45'}">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${milk.dotColor}"></span>
-                            <span class="text-[15px] font-medium text-[#1D1D1F]">${milk.name}</span>
-                        </div>
-                        <div class="text-right tabular-nums">
-                            <span class="text-[15px] font-semibold text-[#1D1D1F]">${ml.toLocaleString('ru-RU')} мл</span>
-                            <span class="text-[12px] text-[#86868B] ml-1">(${liters} л)</span>
-                        </div>
+                    <div class="flex items-center justify-between py-1 text-[13px]">
+                        <span class="flex items-center gap-2 text-[#1D1D1F]">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${m.dotColor}"></span>
+                            <span>${m.name}</span>
+                        </span>
+                        <span class="font-semibold tabular-nums text-[#1D1D1F]">${formatNumber(ml)} мл</span>
                     </div>
                 `;
             }).join('');
 
-            // Детализация Капучино M по молоку (если были)
-            const mDetails = MILK_TYPES
-                .filter(m => totals.countMByMilk[m.id] > 0)
-                .map(m => `${m.name.toLowerCase()}: ${totals.countMByMilk[m.id]}`)
-                .join(', ');
-
-            document.getElementById('report-content').innerHTML = `
-                <!-- Карточка 1: Кофейное зерно -->
-                <div class="bg-white rounded-2xl p-4 shadow-2xs border border-[#E5E5EA]/60">
-                    <div class="text-[12px] font-semibold uppercase tracking-wider text-[#86868B]">Кофейное зерно</div>
-                    <div class="mt-1.5 flex items-baseline justify-between">
-                        <span class="text-[26px] font-bold tracking-tight text-[#8E5A36] tabular-nums">
-                            ${formatNumber(totals.beansGrams)} г
-                        </span>
-                        <span class="text-[15px] font-medium text-[#86868B] tabular-nums">
-                            ${beansKg} кг
-                        </span>
+            contentEl.innerHTML = `
+                <div class="bg-white rounded-2xl p-3 border border-[#E5E5EA]/70 space-y-1.5">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">Зерно и напитки</div>
+                    <div class="flex items-center justify-between text-[14px]">
+                        <span class="text-[#1D1D1F]">Зерно (всего)</span>
+                        <span class="font-bold tabular-nums text-[#8E5A36]">${formatNumber(totals.beansGrams)} г</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[13px] text-[#86868B]">
+                        <span>Капучино S / M / L</span>
+                        <span class="font-semibold tabular-nums text-[#1D1D1F]">${totals.countS} / ${totals.countMTotal} / ${totals.countL}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[13px] text-[#86868B]">
+                        <span>Шоты (отдельно)</span>
+                        <span class="font-semibold tabular-nums text-[#1D1D1F]">${totals.shotsCount}</span>
                     </div>
                 </div>
 
-                <!-- Карточка 2: Расход молока -->
-                <div class="bg-white rounded-2xl p-4 shadow-2xs border border-[#E5E5EA]/60">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-[12px] font-semibold uppercase tracking-wider text-[#86868B]">Расход молока</span>
-                        <span class="text-[13px] font-semibold text-[#1D1D1F] tabular-nums">
-                            Всего: ${totals.totalMilkMl.toLocaleString('ru-RU')} мл (${(totals.totalMilkMl / 1000).toFixed(2)} л)
-                        </span>
+                <div class="bg-white rounded-2xl p-3 border border-[#E5E5EA]/70 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">Молоко по видам</span>
+                        <span class="text-[12px] font-semibold tabular-nums text-[#0071E3]">${formatNumber(totals.totalMilkMl)} мл</span>
                     </div>
-                    <div class="divide-y divide-[#E5E5EA]/50">
+                    <div class="divide-y divide-[#F5F5F7]">
                         ${milkRowsHtml}
                     </div>
                 </div>
 
-                <!-- Карточка 3: Приготовленные напитки -->
-                <div class="bg-white rounded-2xl p-4 shadow-2xs border border-[#E5E5EA]/60 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[12px] font-semibold uppercase tracking-wider text-[#86868B]">Приготовлено капучино</span>
-                        <span class="text-[14px] font-bold text-[#8E5A36] tabular-nums">Всего: ${totals.totalDrinks} шт.</span>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2 pt-1">
-                        <div class="bg-[#F5F5F7] rounded-xl p-2.5 text-center">
-                            <div class="text-[12px] text-[#86868B] font-medium">Размер S</div>
-                            <div class="text-[18px] font-bold text-[#1D1D1F] tabular-nums mt-0.5">${totals.countS}</div>
+                <div class="bg-white rounded-2xl p-3 border border-[#E5E5EA]/70 space-y-1.5">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">Стаканчики</div>
+                    <div class="grid grid-cols-3 gap-2 text-center pt-0.5">
+                        <div class="bg-[#F5F5F7] rounded-xl py-1.5">
+                            <div class="text-[11px] text-[#86868B]">Стакан S</div>
+                            <div class="text-[14px] font-bold tabular-nums text-[#1D1D1F]">${totals.cupsS}</div>
                         </div>
-                        <div class="bg-[#F5F5F7] rounded-xl p-2.5 text-center">
-                            <div class="text-[12px] text-[#86868B] font-medium">Размер M</div>
-                            <div class="text-[18px] font-bold text-[#1D1D1F] tabular-nums mt-0.5">${totals.countMTotal}</div>
+                        <div class="bg-[#F5F5F7] rounded-xl py-1.5">
+                            <div class="text-[11px] text-[#86868B]">Стакан M</div>
+                            <div class="text-[14px] font-bold tabular-nums text-[#1D1D1F]">${totals.cupsM}</div>
                         </div>
-                        <div class="bg-[#F5F5F7] rounded-xl p-2.5 text-center">
-                            <div class="text-[12px] text-[#86868B] font-medium">Размер L</div>
-                            <div class="text-[18px] font-bold text-[#1D1D1F] tabular-nums mt-0.5">${totals.countL}</div>
-                        </div>
-                    </div>
-                    ${mDetails ? `<p class="text-[12px] text-[#86868B] pt-1">Капучино M: ${mDetails}</p>` : ''}
-                </div>
-
-                <!-- Карточка 4: Списанные стаканчики -->
-                <div class="bg-white rounded-2xl p-4 shadow-2xs border border-[#E5E5EA]/60 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[12px] font-semibold uppercase tracking-wider text-[#86868B]">Списанные стаканчики</span>
-                        <span class="text-[14px] font-bold text-[#0071E3] tabular-nums">Всего: ${totals.totalCups} шт.</span>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2 pt-1">
-                        <div class="bg-[#F5F5F7] rounded-xl p-2.5 text-center">
-                            <div class="text-[12px] text-[#86868B] font-medium">Стакан S</div>
-                            <div class="text-[18px] font-bold text-[#1D1D1F] tabular-nums mt-0.5">${totals.cupsS}</div>
-                        </div>
-                        <div class="bg-[#F5F5F7] rounded-xl p-2.5 text-center">
-                            <div class="text-[12px] text-[#86868B] font-medium">Стакан M</div>
-                            <div class="text-[18px] font-bold text-[#1D1D1F] tabular-nums mt-0.5">${totals.cupsM}</div>
-                        </div>
-                        <div class="bg-[#F5F5F7] rounded-xl p-2.5 text-center">
-                            <div class="text-[12px] text-[#86868B] font-medium">Стакан L</div>
-                            <div class="text-[18px] font-bold text-[#1D1D1F] tabular-nums mt-0.5">${totals.cupsL}</div>
+                        <div class="bg-[#F5F5F7] rounded-xl py-1.5">
+                            <div class="text-[11px] text-[#86868B]">Стакан L</div>
+                            <div class="text-[14px] font-bold tabular-nums text-[#1D1D1F]">${totals.cupsL}</div>
                         </div>
                     </div>
                 </div>
             `;
 
-            const modal = document.getElementById('report-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
@@ -1107,81 +1494,103 @@
             modal.classList.remove('flex');
         }
 
-        function openSummaryModal() {
-            openReportModal();
-        }
-
-        function closeSummaryModal() {
-            closeReportModal();
-        }
-
         /**
-         * Генерация текстового отчета и копирование в буфер обмена
+         * Формирование текста отчета в заданном формате (пункты с 0 пропускаются)
          */
-        function copyReportToClipboard() {
+        function buildFormattedReportText() {
             const totals = calculateTotals();
+            const lines = [];
 
-            const ingredientItems = [
-                { label: 'Экл', value: totals.beansGrams },
-                { label: 'Мк', value: totals.milkBreakdown.cow },
-                { label: 'Мо', value: totals.milkBreakdown.oat },
-                { label: 'Мб', value: totals.milkBreakdown.banana },
-                { label: 'Мфд', value: totals.milkBreakdown.hazelnut },
-                { label: 'Ммд', value: totals.milkBreakdown.almond }
-            ];
-
-            const cupItems = [
-                { label: 'Стакан S', value: totals.cupsS },
-                { label: 'Стакан M', value: totals.cupsM },
-                { label: 'Стакан L', value: totals.cupsL }
-            ];
-
-            const ingredientLines = ingredientItems
-                .filter(item => item.value > 0)
-                .map(item => `${item.label}: ${formatNumber(item.value)}`);
-
-            const cupLines = cupItems
-                .filter(item => item.value > 0)
-                .map(item => `${item.label}: ${formatNumber(item.value)}`);
-
-            const blocks = [];
-            if (ingredientLines.length > 0) {
-                blocks.push(ingredientLines.join('\n'));
+            if (totals.beansGrams > 0) {
+                lines.push(`Экл: ${formatNumber(totals.beansGrams)}`);
             }
+            if (totals.milkBreakdown.cow > 0) {
+                lines.push(`Мк: ${formatNumber(totals.milkBreakdown.cow)}`);
+            }
+            if (totals.milkBreakdown.oat > 0) {
+                lines.push(`Мо: ${formatNumber(totals.milkBreakdown.oat)}`);
+            }
+            if (totals.milkBreakdown.banana > 0) {
+                lines.push(`Мб: ${formatNumber(totals.milkBreakdown.banana)}`);
+            }
+            if (totals.milkBreakdown.hazelnut > 0) {
+                lines.push(`Мфд: ${formatNumber(totals.milkBreakdown.hazelnut)}`);
+            }
+            if (totals.milkBreakdown.almond > 0) {
+                lines.push(`Ммд: ${formatNumber(totals.milkBreakdown.almond)}`);
+            }
+
+            const cupLines = [];
+            if (totals.cupsS > 0) {
+                cupLines.push(`Стакан S: ${totals.cupsS}`);
+            }
+            if (totals.cupsM > 0) {
+                cupLines.push(`Стакан M: ${totals.cupsM}`);
+            }
+            if (totals.cupsL > 0) {
+                cupLines.push(`Стакан L: ${totals.cupsL}`);
+            }
+
             if (cupLines.length > 0) {
-                blocks.push(cupLines.join('\n'));
+                if (lines.length > 0) {
+                    lines.push('');
+                }
+                lines.push(...cupLines);
             }
-            blocks.push('Обучение');
 
-            const textReport = blocks.join('\n\n');
+            if (lines.length > 0) {
+                lines.push('');
+            }
+            lines.push('Обучение');
 
-            // Надежное копирование через textarea + execCommand (работает внутри iframe и на iOS)
-            const textarea = document.createElement('textarea');
-            textarea.value = textReport;
-            textarea.style.position = 'fixed';
-            textarea.style.left = '-9999px';
-            textarea.style.top = '0';
-            document.body.appendChild(textarea);
-            textarea.focus();
-            textarea.select();
+            return lines.join('\n');
+        }
+
+        function copyReportToClipboard() {
+            const text = buildFormattedReportText();
+            const copyBtnText = document.getElementById('copy-btn-text');
+
+            const onCopied = () => {
+                if (copyBtnText) {
+                    const prev = copyBtnText.textContent;
+                    copyBtnText.textContent = 'Скопировано';
+                    setTimeout(() => {
+                        copyBtnText.textContent = prev || 'Скопировать отчет';
+                    }, 1600);
+                }
+                showToast('Отчет скопирован в буфер обмена');
+            };
 
             try {
-                document.execCommand('copy');
-                const btnText = document.getElementById('copy-btn-text');
-                btnText.textContent = 'Скопировано!';
-                showToast('Отчет скопирован в буфер обмена');
-                setTimeout(() => {
-                    btnText.textContent = 'Скопировать отчет';
-                }, 2000);
-            } catch (err) {
-                showToast('Не удалось скопировать отчет');
-            } finally {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                textarea.setSelectionRange(0, textarea.value.length);
+                const ok = document.execCommand('copy');
                 document.body.removeChild(textarea);
+                if (ok) {
+                    onCopied();
+                    return;
+                }
+            } catch (e) {
+                // Fallback ниже
+            }
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(onCopied).catch(() => {
+                    showToast('Не удалось скопировать отчет');
+                });
+            } else {
+                showToast('Не удалось скопировать отчет');
             }
         }
 
         /**
-         * Модальное окно сброса данных смены
+         * Модальное окно сброса счетчиков
          */
         function openResetModal() {
             const modal = document.getElementById('reset-modal');
@@ -1198,19 +1607,18 @@
         function confirmReset() {
             state = getDefaultState();
             saveState();
-            renderUI();
             closeResetModal();
-            showToast('Все счетчики смены обнулены');
+            renderUI();
+            showToast('Счетчики сброшены');
         }
 
-        /**
-         * Закрытие модального окна по клику на затемненный фон
-         */
         function closeModalOnBackdrop(event, modalId) {
             if (event.target && event.target.id === modalId) {
                 const modal = document.getElementById(modalId);
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
             }
         }
 
@@ -1218,11 +1626,13 @@
          * Всплывающее уведомление (Toast)
          */
         let toastTimeout = null;
+
         function showToast(message) {
             const toast = document.getElementById('toast');
             const msgEl = document.getElementById('toast-message');
-            msgEl.textContent = message;
+            if (!toast || !msgEl) return;
 
+            msgEl.textContent = message;
             toast.classList.remove('opacity-0', '-translate-y-2');
             toast.classList.add('opacity-100', 'translate-y-0');
 
@@ -1230,11 +1640,24 @@
             toastTimeout = setTimeout(() => {
                 toast.classList.remove('opacity-100', 'translate-y-0');
                 toast.classList.add('opacity-0', '-translate-y-2');
-            }, 2200);
+            }, 1800);
         }
 
-        // Первичная отрисовка при загрузке страницы
-        renderUI();
+        /**
+         * Первичная инициализация и обновление таймера
+         */
+        function initApp() {
+            renderUI();
+            setInterval(() => {
+                renderLastCappuccinoTimer();
+            }, 1000);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
     </script>
 </body>
 </html>
