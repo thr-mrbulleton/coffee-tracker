@@ -40,11 +40,30 @@
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
             user-select: none;
+            -webkit-touch-callout: none;
         }
 
-        button, [role="button"] {
+        button, [role="button"], .no-copy-title {
             touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button,
+        button *,
+        [role="button"],
+        [role="button"] *,
+        input,
+        select,
+        textarea {
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
         /* Табличные цифры, чтобы счетчики не "прыгали" при изменении */
@@ -243,7 +262,7 @@
                         <div class="w-12 h-12 rounded-2xl bg-[#F7F1EC] text-[#8E5A36] flex items-center justify-center shrink-0">
                             <span class="text-[18px] font-bold leading-none">S</span>
                         </div>
-                        <div class="text-[17px] font-semibold text-[#1D1D1F] leading-snug truncate">Капучино S</div>
+                        <div class="no-copy-title text-[17px] font-semibold text-[#1D1D1F] leading-snug truncate">Капучино S</div>
                     </div>
 
                     <!-- Управление счетчиком S (только минус и количество) -->
@@ -265,7 +284,7 @@
                             <span class="text-[18px] font-bold leading-none">M</span>
                         </div>
                         <div class="min-w-0">
-                            <div class="text-[17px] font-semibold text-[#1D1D1F] leading-snug truncate">Капучино M</div>
+                            <div class="no-copy-title text-[17px] font-semibold text-[#1D1D1F] leading-snug truncate">Капучино M</div>
                             <div id="m-milk-summary" class="text-[12px] text-[#86868B] truncate mt-0.5">Выбрать молоко</div>
                         </div>
                     </div>
@@ -679,13 +698,13 @@
 
         const SHOT_BEANS_GRAMS = 8.5;
 
-        // Логичный порядок: Коровье первым, затем растительные (Миндальное, Овсяное, Фундучное с зеленым акцентом), Банановое последним
+        // Порядок видов молока: Коровье, Миндальное, Фундучное, Овсяное, Банановое
         const MILK_TYPES = [
-            { id: 'cow', name: 'Коровье', badge: 'Классика', dotColor: '#0071E3' },
-            { id: 'almond', name: 'Миндальное', badge: 'Орех', dotColor: '#C87D55' },
-            { id: 'oat', name: 'Овсяное', badge: 'Злак', dotColor: '#D49A42' },
-            { id: 'hazelnut', name: 'Фундучное', badge: 'Орех', dotColor: '#28A745' },
-            { id: 'banana', name: 'Банановое', badge: 'Фрукт', dotColor: '#E5B822' }
+            { id: 'cow', name: 'Коровье', dotColor: '#0071E3' },
+            { id: 'almond', name: 'Миндальное', dotColor: '#C87D55' },
+            { id: 'hazelnut', name: 'Фундучное', dotColor: '#28A745' },
+            { id: 'oat', name: 'Овсяное', dotColor: '#D49A42' },
+            { id: 'banana', name: 'Банановое', dotColor: '#E5B822' }
         ];
 
         const STORAGE_KEY = 'barista_writeoff_state_v1';
@@ -1221,7 +1240,6 @@
                         <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${milk.dotColor}"></span>
                         <div class="min-w-0">
                             <div class="text-[16px] font-semibold text-[#1D1D1F] truncate">${milk.name}</div>
-                            <div class="text-[12px] text-[#86868B]">${milk.badge}</div>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
@@ -1519,16 +1537,16 @@
                 lines.push(`Ммд: ${formatNumber(totals.milkBreakdown.almond)}`);
             }
 
-            const cupLines = [];
-            if (totals.cupsS > 0) {
-                cupLines.push(`Стакан S: ${totals.cupsS}`);
-            }
-            if (totals.cupsM > 0) {
-                cupLines.push(`Стакан M: ${totals.cupsM}`);
-            }
-            if (totals.cupsL > 0) {
-                cupLines.push(`Стакан L: ${totals.cupsL}`);
-            }
+            const formatCupLine = (label, count) => {
+                if (count <= 0) return null;
+                return count === 1 ? label : `${label}: ${count}`;
+            };
+
+            const cupLines = [
+                formatCupLine('Стакан S', totals.cupsS),
+                formatCupLine('Стакан M', totals.cupsM),
+                formatCupLine('Стакан L', totals.cupsL)
+            ].filter(Boolean);
 
             if (cupLines.length > 0) {
                 if (lines.length > 0) {
@@ -1560,30 +1578,63 @@
                 showToast('Отчет скопирован в буфер обмена');
             };
 
-            try {
-                const textarea = document.createElement('textarea');
-                textarea.value = text;
-                textarea.setAttribute('readonly', '');
-                textarea.style.position = 'fixed';
-                textarea.style.opacity = '0';
-                document.body.appendChild(textarea);
-                textarea.select();
-                textarea.setSelectionRange(0, textarea.value.length);
-                const ok = document.execCommand('copy');
-                document.body.removeChild(textarea);
-                if (ok) {
-                    onCopied();
-                    return;
-                }
-            } catch (e) {
-                // Fallback ниже
-            }
+            const fallbackCopy = () => {
+                try {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.setAttribute('readonly', '');
+                    textarea.style.position = 'fixed';
+                    textarea.style.top = '0';
+                    textarea.style.left = '0';
+                    textarea.style.width = '2px';
+                    textarea.style.height = '2px';
+                    textarea.style.padding = '0';
+                    textarea.style.border = 'none';
+                    textarea.style.outline = 'none';
+                    textarea.style.boxShadow = 'none';
+                    textarea.style.background = 'transparent';
+                    textarea.style.opacity = '0.01';
+                    textarea.style.fontSize = '16px';
+                    textarea.style.webkitUserSelect = 'text';
+                    textarea.style.userSelect = 'text';
 
-            if (navigator.clipboard && navigator.clipboard.writeText) {
+                    document.body.appendChild(textarea);
+
+                    if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                        const range = document.createRange();
+                        range.selectNodeContents(textarea);
+                        const selection = window.getSelection();
+                        if (selection) {
+                            selection.removeAllRanges();
+                            selection.addRange(range);
+                        }
+                        textarea.setSelectionRange(0, text.length);
+                    } else {
+                        textarea.focus();
+                        textarea.select();
+                        textarea.setSelectionRange(0, text.length);
+                    }
+
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(textarea);
+
+                    if (ok) {
+                        onCopied();
+                        return true;
+                    }
+                } catch (e) {
+                    // Ошибка fallback-копирования
+                }
+                return false;
+            };
+
+            if (navigator.clipboard && window.isSecureContext && typeof navigator.clipboard.writeText === 'function') {
                 navigator.clipboard.writeText(text).then(onCopied).catch(() => {
-                    showToast('Не удалось скопировать отчет');
+                    if (!fallbackCopy()) {
+                        showToast('Не удалось скопировать отчет');
+                    }
                 });
-            } else {
+            } else if (!fallbackCopy()) {
                 showToast('Не удалось скопировать отчет');
             }
         }
