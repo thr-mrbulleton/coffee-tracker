@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Списания">
@@ -113,9 +113,25 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+
+        /* Адаптация нижней панели и отступа контента для iPhone 13 и iPhone 17 Pro */
+        .app-main {
+            padding-bottom: calc(136px + env(safe-area-inset-bottom, 20px));
+        }
+
+        @media (min-width: 640px) {
+            .app-main {
+                padding-bottom: 3rem;
+            }
+        }
+
+        .bottom-action-bar {
+            padding-top: 14px;
+            padding-bottom: calc(28px + env(safe-area-inset-bottom, 20px));
+        }
     </style>
 </head>
-<body class="min-h-screen pb-28 sm:pb-12">
+<body class="min-h-screen">
 
     <!-- Верхняя панель навигации (Glassmorphism) -->
     <header class="sticky top-0 z-20 bg-[#F5F5F7]/85 backdrop-blur-md border-b border-[#E5E5EA]/80">
@@ -138,6 +154,15 @@
 
             <!-- Правая группа кнопок в шапке -->
             <div class="flex items-center gap-2">
+                <!-- Кнопка настроек объема молока -->
+                <button type="button" onclick="openSettingsModal()" aria-label="Настройки объема молока"
+                    class="tap-active w-9 h-9 rounded-full bg-white border border-[#E5E5EA] text-[#1D1D1F] shadow-2xs flex items-center justify-center hover:bg-gray-50">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+
                 <!-- Кнопка отмены последнего действия -->
                 <button type="button" id="undo-btn" onclick="undoLastAction()" disabled
                     class="tap-active flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-medium bg-white border border-[#E5E5EA] text-[#1D1D1F] shadow-2xs disabled:opacity-40 disabled:pointer-events-none hover:bg-gray-50">
@@ -163,7 +188,7 @@
     </header>
 
     <!-- Основной контейнер -->
-    <main class="max-w-3xl mx-auto px-4 sm:px-6 pt-5 space-y-6">
+    <main class="app-main max-w-3xl mx-auto px-4 sm:px-6 pt-5 space-y-6">
 
         <!-- БЛОК 1: СПИСАНИЕ НАПИТКОВ (КАПУЧИНО) -->
         <section class="space-y-3">
@@ -251,9 +276,9 @@
 
             <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
                 <!-- Стаканчик S -->
-                <div class="apple-card p-3.5 sm:p-4 flex flex-col items-center text-center relative">
-                    <button type="button" onclick="addCup('S', event)"
-                        class="tap-active w-full flex flex-col items-center py-1 rounded-xl focus:outline-none">
+                <div onclick="addCup('S', event)" role="button" tabindex="0"
+                    class="apple-card tap-active cursor-pointer p-3.5 sm:p-4 flex flex-col items-center text-center relative">
+                    <div class="w-full flex flex-col items-center py-1 rounded-xl">
                         <div class="w-10 h-10 rounded-full bg-[#F5F5F7] text-[#1D1D1F] flex items-center justify-center mb-2">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M6 7h12l-1.2 13.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8L6 7Z"/>
@@ -262,20 +287,18 @@
                             </svg>
                         </div>
                         <span class="text-[15px] font-semibold text-[#1D1D1F]">Стакан S</span>
-                    </button>
-                    <div class="mt-3 w-full flex items-center justify-between bg-[#F5F5F7] p-1 rounded-xl">
-                        <button type="button" onclick="removeCup('S')" id="btn-cup-minus-S"
+                    </div>
+                    <div class="mt-3 flex items-center gap-2 bg-[#F5F5F7] p-1 rounded-xl" onclick="event.stopPropagation()">
+                        <button type="button" onclick="event.stopPropagation(); removeCup('S')" id="btn-cup-minus-S" aria-label="Уменьшить Стакан S"
                             class="tap-active w-8 h-8 rounded-lg bg-white text-[#1D1D1F] shadow-2xs flex items-center justify-center text-[16px] font-medium disabled:opacity-35">−</button>
-                        <span id="cup-count-S" class="text-[16px] font-semibold tabular-nums text-[#1D1D1F]">0</span>
-                        <button type="button" onclick="addCup('S', event)"
-                            class="tap-active w-8 h-8 rounded-lg bg-[#0071E3] text-white shadow-2xs flex items-center justify-center text-[16px] font-medium">+</button>
+                        <span id="cup-count-S" class="w-7 text-center text-[16px] font-semibold tabular-nums text-[#1D1D1F]">0</span>
                     </div>
                 </div>
 
                 <!-- Стаканчик M -->
-                <div class="apple-card p-3.5 sm:p-4 flex flex-col items-center text-center relative">
-                    <button type="button" onclick="addCup('M', event)"
-                        class="tap-active w-full flex flex-col items-center py-1 rounded-xl focus:outline-none">
+                <div onclick="addCup('M', event)" role="button" tabindex="0"
+                    class="apple-card tap-active cursor-pointer p-3.5 sm:p-4 flex flex-col items-center text-center relative">
+                    <div class="w-full flex flex-col items-center py-1 rounded-xl">
                         <div class="w-10 h-10 rounded-full bg-[#F5F5F7] text-[#1D1D1F] flex items-center justify-center mb-2">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M6 7h12l-1.2 13.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8L6 7Z"/>
@@ -284,20 +307,18 @@
                             </svg>
                         </div>
                         <span class="text-[15px] font-semibold text-[#1D1D1F]">Стакан M</span>
-                    </button>
-                    <div class="mt-3 w-full flex items-center justify-between bg-[#F5F5F7] p-1 rounded-xl">
-                        <button type="button" onclick="removeCup('M')" id="btn-cup-minus-M"
+                    </div>
+                    <div class="mt-3 flex items-center gap-2 bg-[#F5F5F7] p-1 rounded-xl" onclick="event.stopPropagation()">
+                        <button type="button" onclick="event.stopPropagation(); removeCup('M')" id="btn-cup-minus-M" aria-label="Уменьшить Стакан M"
                             class="tap-active w-8 h-8 rounded-lg bg-white text-[#1D1D1F] shadow-2xs flex items-center justify-center text-[16px] font-medium disabled:opacity-35">−</button>
-                        <span id="cup-count-M" class="text-[16px] font-semibold tabular-nums text-[#1D1D1F]">0</span>
-                        <button type="button" onclick="addCup('M', event)"
-                            class="tap-active w-8 h-8 rounded-lg bg-[#0071E3] text-white shadow-2xs flex items-center justify-center text-[16px] font-medium">+</button>
+                        <span id="cup-count-M" class="w-7 text-center text-[16px] font-semibold tabular-nums text-[#1D1D1F]">0</span>
                     </div>
                 </div>
 
                 <!-- Стаканчик L -->
-                <div class="apple-card p-3.5 sm:p-4 flex flex-col items-center text-center relative">
-                    <button type="button" onclick="addCup('L', event)"
-                        class="tap-active w-full flex flex-col items-center py-1 rounded-xl focus:outline-none">
+                <div onclick="addCup('L', event)" role="button" tabindex="0"
+                    class="apple-card tap-active cursor-pointer p-3.5 sm:p-4 flex flex-col items-center text-center relative">
+                    <div class="w-full flex flex-col items-center py-1 rounded-xl">
                         <div class="w-10 h-10 rounded-full bg-[#F5F5F7] text-[#1D1D1F] flex items-center justify-center mb-2">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M6 7h12l-1.2 13.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8L6 7Z"/>
@@ -306,13 +327,11 @@
                             </svg>
                         </div>
                         <span class="text-[15px] font-semibold text-[#1D1D1F]">Стакан L</span>
-                    </button>
-                    <div class="mt-3 w-full flex items-center justify-between bg-[#F5F5F7] p-1 rounded-xl">
-                        <button type="button" onclick="removeCup('L')" id="btn-cup-minus-L"
+                    </div>
+                    <div class="mt-3 flex items-center gap-2 bg-[#F5F5F7] p-1 rounded-xl" onclick="event.stopPropagation()">
+                        <button type="button" onclick="event.stopPropagation(); removeCup('L')" id="btn-cup-minus-L" aria-label="Уменьшить Стакан L"
                             class="tap-active w-8 h-8 rounded-lg bg-white text-[#1D1D1F] shadow-2xs flex items-center justify-center text-[16px] font-medium disabled:opacity-35">−</button>
-                        <span id="cup-count-L" class="text-[16px] font-semibold tabular-nums text-[#1D1D1F]">0</span>
-                        <button type="button" onclick="addCup('L', event)"
-                            class="tap-active w-8 h-8 rounded-lg bg-[#0071E3] text-white shadow-2xs flex items-center justify-center text-[16px] font-medium">+</button>
+                        <span id="cup-count-L" class="w-7 text-center text-[16px] font-semibold tabular-nums text-[#1D1D1F]">0</span>
                     </div>
                 </div>
             </div>
@@ -345,7 +364,7 @@
     </main>
 
     <!-- НИЖНЯЯ ЗАКРЕПЛЕННАЯ ПАНЕЛЬ ДЕЙСТВИЙ ДЛЯ МОБИЛЬНЫХ ЭКРАНОВ -->
-    <div class="sm:hidden fixed bottom-0 inset-x-0 z-20 bg-[#F5F5F7]/90 backdrop-blur-md border-t border-[#E5E5EA] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+    <div class="bottom-action-bar sm:hidden fixed bottom-0 inset-x-0 z-20 bg-[#F5F5F7]/90 backdrop-blur-md border-t border-[#E5E5EA] px-4">
         <div class="max-w-3xl mx-auto flex items-center gap-2.5">
             <button type="button" onclick="openReportModal()"
                 class="tap-active flex-1 py-3.5 px-5 rounded-2xl bg-[#0071E3] active:bg-[#0077ED] text-white font-semibold text-[16px] shadow-sm flex items-center justify-center gap-2">
@@ -390,40 +409,95 @@
         </div>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО: ИТОГОВЫЙ ОТЧЕТ О РАСХОДАХ -->
-    <div id="report-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center modal-backdrop p-0 sm:p-4" onclick="closeModalOnBackdrop(event, 'report-modal')">
-        <div class="modal-panel bg-[#F5F5F7] w-full max-w-lg rounded-t-[26px] sm:rounded-[26px] shadow-2xl border border-white/60 overflow-hidden max-h-[90vh] flex flex-col">
-            
-            <!-- Шапка модального окна -->
-            <div class="bg-white px-5 py-4 border-b border-[#E5E5EA] flex items-center justify-between shrink-0">
+    <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ ОБЪЕМА МОЛОКА -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4" onclick="closeModalOnBackdrop(event, 'settings-modal')">
+        <div class="centered-modal-animate bg-[#F5F5F7] w-full max-w-sm rounded-[26px] shadow-2xl border border-white/80 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="bg-white px-5 py-4 border-b border-[#E5E5EA]/80 flex items-center justify-between shrink-0">
                 <div>
-                    <h3 class="text-[18px] font-semibold text-[#1D1D1F]">Итоговый расход за смену</h3>
-                    <p id="report-subtitle" class="text-[12px] text-[#86868B] mt-0.5"></p>
+                    <h3 class="text-[18px] font-semibold text-[#1D1D1F] tracking-tight">Объем молока в напитках</h3>
+                    <p class="text-[12px] text-[#86868B] mt-0.5">Укажите миллилитры на порцию</p>
                 </div>
-                <button type="button" onclick="closeReportModal()"
-                    class="tap-active w-8 h-8 rounded-full bg-[#F5F5F7] text-[#86868B] hover:text-[#1D1D1F] flex items-center justify-center text-[18px] font-medium">
+                <button type="button" onclick="closeSettingsModal()" aria-label="Закрыть настройки"
+                    class="tap-active w-8 h-8 rounded-full bg-[#F5F5F7] text-[#86868B] hover:text-[#1D1D1F] flex items-center justify-center text-[16px] font-semibold">
                     ✕
                 </button>
             </div>
 
-            <!-- Прокручиваемое содержимое отчета -->
-            <div class="p-4 sm:p-5 overflow-y-auto space-y-4 no-scrollbar" id="report-content">
-                <!-- Контент генерируется динамически в JS -->
+            <div class="p-4 overflow-y-auto space-y-2.5 no-scrollbar">
+                <!-- Капучино S -->
+                <div class="bg-white rounded-2xl px-4 py-3.5 border border-[#E5E5EA]/70 flex items-center justify-between">
+                    <span class="text-[16px] font-semibold text-[#1D1D1F]">Капучино S</span>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="milk-input-S" min="1" max="2000" step="1"
+                            class="w-24 px-3 py-1.5 rounded-xl bg-[#F5F5F7] text-right text-[16px] font-semibold tabular-nums text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                        <span class="text-[14px] text-[#86868B] font-medium">мл</span>
+                    </div>
+                </div>
+
+                <!-- Капучино M -->
+                <div class="bg-white rounded-2xl px-4 py-3.5 border border-[#E5E5EA]/70 flex items-center justify-between">
+                    <span class="text-[16px] font-semibold text-[#1D1D1F]">Капучино M</span>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="milk-input-M" min="1" max="2000" step="1"
+                            class="w-24 px-3 py-1.5 rounded-xl bg-[#F5F5F7] text-right text-[16px] font-semibold tabular-nums text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                        <span class="text-[14px] text-[#86868B] font-medium">мл</span>
+                    </div>
+                </div>
+
+                <!-- Капучино L -->
+                <div class="bg-white rounded-2xl px-4 py-3.5 border border-[#E5E5EA]/70 flex items-center justify-between">
+                    <span class="text-[16px] font-semibold text-[#1D1D1F]">Капучино L</span>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="milk-input-L" min="1" max="2000" step="1"
+                            class="w-24 px-3 py-1.5 rounded-xl bg-[#F5F5F7] text-right text-[16px] font-semibold tabular-nums text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]">
+                        <span class="text-[14px] text-[#86868B] font-medium">мл</span>
+                    </div>
+                </div>
             </div>
 
-            <!-- Подвал с кнопками копирования и закрытия -->
-            <div class="bg-white px-5 py-4 border-t border-[#E5E5EA] flex items-center gap-3 shrink-0">
-                <button type="button" onclick="copyReportToClipboard()" id="copy-report-btn"
-                    class="tap-active flex-1 py-3 px-4 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white font-semibold text-[15px] flex items-center justify-center gap-2 transition-colors">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <div class="bg-white px-5 py-3.5 border-t border-[#E5E5EA] flex items-center gap-2.5 shrink-0">
+                <button type="button" onclick="resetMilkSettingsToDefault()"
+                    class="tap-active py-2.5 px-4 rounded-xl bg-[#F5F5F7] hover:bg-[#E5E5EA]/70 text-[#1D1D1F] font-semibold text-[14px]">
+                    По умолчанию
+                </button>
+                <button type="button" onclick="saveMilkSettings()"
+                    class="tap-active flex-1 py-2.5 px-4 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white font-semibold text-[15px]">
+                    Сохранить
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ИТОГОВЫЙ ОТЧЕТ О РАСХОДАХ -->
+    <div id="report-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4" onclick="closeModalOnBackdrop(event, 'report-modal')">
+        <div class="centered-modal-animate bg-[#F5F5F7] w-full max-w-md rounded-[28px] shadow-2xl border border-white/80 overflow-hidden max-h-[88vh] flex flex-col">
+            <div class="bg-white px-5 py-4 border-b border-[#E5E5EA]/80 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="text-[18px] font-semibold text-[#1D1D1F] tracking-tight">Все расходы за смену</h3>
+                    <p id="report-subtitle" class="text-[12px] text-[#86868B] mt-0.5">Сформировано</p>
+                </div>
+                <button type="button" onclick="closeReportModal()" aria-label="Закрыть отчет"
+                    class="tap-active w-8 h-8 rounded-full bg-[#F5F5F7] text-[#86868B] hover:text-[#1D1D1F] flex items-center justify-center text-[16px] font-semibold">
+                    ✕
+                </button>
+            </div>
+
+            <div id="report-content" class="p-4 overflow-y-auto space-y-3 no-scrollbar">
+                <!-- Содержимое отчета формируется в openReportModal() -->
+            </div>
+
+            <div class="bg-white px-5 py-3.5 border-t border-[#E5E5EA] flex items-center gap-2.5 shrink-0">
+                <button type="button" onclick="closeReportModal()"
+                    class="tap-active py-2.5 px-4 rounded-xl bg-[#F5F5F7] hover:bg-[#E5E5EA]/70 text-[#1D1D1F] font-semibold text-[14px]">
+                    Закрыть
+                </button>
+                <button type="button" onclick="copyReportToClipboard()"
+                    class="tap-active flex-1 py-2.5 px-4 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white font-semibold text-[15px] flex items-center justify-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
                         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                     </svg>
                     <span id="copy-btn-text">Скопировать отчет</span>
-                </button>
-                <button type="button" onclick="closeReportModal()"
-                    class="tap-active py-3 px-5 rounded-xl bg-[#F5F5F7] hover:bg-[#E5E5EA]/70 text-[#1D1D1F] font-semibold text-[15px]">
-                    Готово
                 </button>
             </div>
         </div>
@@ -470,6 +544,12 @@
         /**
          * Конфигурация рецептур и видов молока
          */
+        const DEFAULT_MILK_VOLUMES = {
+            S: 200,
+            M: 250,
+            L: 300
+        };
+
         const RECIPES = {
             S: { beans: 8.5, milk: 200 },
             M: { beans: 17.0, milk: 250 },
@@ -485,6 +565,86 @@
         ];
 
         const STORAGE_KEY = 'barista_writeoff_state_v1';
+        const MILK_SETTINGS_KEY = 'barista_milk_volumes_v1';
+
+        function loadMilkSettings() {
+            try {
+                const raw = localStorage.getItem(MILK_SETTINGS_KEY);
+                if (!raw) return { ...DEFAULT_MILK_VOLUMES };
+                const parsed = JSON.parse(raw);
+                const s = Number(parsed?.S);
+                const m = Number(parsed?.M);
+                const l = Number(parsed?.L);
+                return {
+                    S: Number.isFinite(s) && s > 0 ? s : DEFAULT_MILK_VOLUMES.S,
+                    M: Number.isFinite(m) && m > 0 ? m : DEFAULT_MILK_VOLUMES.M,
+                    L: Number.isFinite(l) && l > 0 ? l : DEFAULT_MILK_VOLUMES.L
+                };
+            } catch (e) {
+                return { ...DEFAULT_MILK_VOLUMES };
+            }
+        }
+
+        function applyMilkVolumesToRecipes(volumes) {
+            RECIPES.S.milk = volumes.S;
+            RECIPES.M.milk = volumes.M;
+            RECIPES.L.milk = volumes.L;
+        }
+
+        let milkVolumes = loadMilkSettings();
+        applyMilkVolumesToRecipes(milkVolumes);
+
+        function syncSettingsModalUI() {
+            ['S', 'M', 'L'].forEach(size => {
+                const inputEl = document.getElementById(`milk-input-${size}`);
+                if (inputEl) {
+                    inputEl.value = milkVolumes[size];
+                }
+            });
+        }
+
+        function openSettingsModal() {
+            syncSettingsModalUI();
+            const modal = document.getElementById('settings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function resetMilkSettingsToDefault() {
+            ['S', 'M', 'L'].forEach(size => {
+                const inputEl = document.getElementById(`milk-input-${size}`);
+                if (inputEl) {
+                    inputEl.value = DEFAULT_MILK_VOLUMES[size];
+                }
+            });
+        }
+
+        function saveMilkSettings() {
+            const updatedVolumes = { ...milkVolumes };
+            ['S', 'M', 'L'].forEach(size => {
+                const inputEl = document.getElementById(`milk-input-${size}`);
+                const parsed = inputEl ? parseFloat(inputEl.value) : milkVolumes[size];
+                updatedVolumes[size] = (Number.isFinite(parsed) && parsed > 0) ? parsed : DEFAULT_MILK_VOLUMES[size];
+            });
+
+            milkVolumes = updatedVolumes;
+            applyMilkVolumesToRecipes(milkVolumes);
+            try {
+                localStorage.setItem(MILK_SETTINGS_KEY, JSON.stringify(milkVolumes));
+            } catch (e) {
+                console.warn('Не удалось сохранить настройки молока:', e);
+            }
+
+            closeSettingsModal();
+            renderUI();
+            showToast('Объем молока сохранен');
+        }
 
         /**
          * Начальное состояние смены
@@ -945,6 +1105,14 @@
             const modal = document.getElementById('report-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+        }
+
+        function openSummaryModal() {
+            openReportModal();
+        }
+
+        function closeSummaryModal() {
+            closeReportModal();
         }
 
         /**
